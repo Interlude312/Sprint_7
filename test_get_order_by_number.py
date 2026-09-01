@@ -17,8 +17,10 @@ class TestGetOrderByNumber:
     def test_get_order_without_track_returns_error_status(self, order_client):
         response = order_client.get_by_track()
         assert response.status_code == STATUS_CODE_BAD_REQUEST
+        assert "message" in response.json()
 
     @allure.title("Запрос с несуществующим номером заказа возвращает ошибку")
     def test_get_order_with_nonexistent_track_returns_error_status(self, order_client):
         response = order_client.get_by_track(999999999)
         assert response.status_code == STATUS_CODE_NOT_FOUND
+        assert "message" in response.json()

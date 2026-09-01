@@ -12,10 +12,12 @@ class TestCreateCourier:
     def test_create_courier_returns_created_status(self, courier_client, courier_for_creation):
         response = courier_client.create(courier_for_creation)
         assert response.status_code == STATUS_CODE_CREATED
+        assert response.json() == {"ok": True}
 
     @allure.title("Успешный запрос создания курьера возвращает ok true")
     def test_create_courier_returns_ok_true(self, courier_client, courier_for_creation):
         response = courier_client.create(courier_for_creation)
+        assert response.status_code == STATUS_CODE_CREATED
         assert response.json() == {"ok": True}
 
     @allure.title("Нельзя создать двух полностью одинаковых курьеров")
@@ -23,6 +25,7 @@ class TestCreateCourier:
         courier_client.create(courier_for_creation)
         response = courier_client.create(courier_for_creation)
         assert response.status_code == STATUS_CODE_CONFLICT
+        assert "message" in response.json()
 
     @allure.title("Нельзя создать курьера с логином, который уже используется")
     def test_create_courier_with_existing_login_returns_conflict_status(self, courier_client, courier_for_creation):
@@ -30,11 +33,13 @@ class TestCreateCourier:
         courier_with_same_login = dict(courier_for_creation, password="anotherPassword123", firstName="AnotherName")
         response = courier_client.create(courier_with_same_login)
         assert response.status_code == STATUS_CODE_CONFLICT
+        assert "message" in response.json()
 
     @allure.title("Ответ о существующем логине содержит сообщение об ошибке")
     def test_create_courier_with_existing_login_returns_message(self, courier_client, courier_for_creation):
         courier_client.create(courier_for_creation)
         response = courier_client.create(courier_for_creation)
+        assert response.status_code == STATUS_CODE_CONFLICT
         assert "message" in response.json()
 
     @pytest.mark.parametrize("missing_field", ["login", "password"])
@@ -46,6 +51,7 @@ class TestCreateCourier:
         payload.pop(missing_field)
         response = courier_client.create(payload)
         assert response.status_code == STATUS_CODE_BAD_REQUEST
+        assert "message" in response.json()
 
     @pytest.mark.parametrize("missing_field", ["login", "password"])
     @allure.title("Ответ об отсутствующем обязательном поле содержит сообщение об ошибке")
@@ -55,4 +61,5 @@ class TestCreateCourier:
         payload = dict(courier_for_creation)
         payload.pop(missing_field)
         response = courier_client.create(payload)
+        assert response.status_code == STATUS_CODE_BAD_REQUEST
         assert "message" in response.json()

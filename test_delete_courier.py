@@ -17,8 +17,10 @@ class TestDeleteCourier:
     def test_delete_courier_with_nonexistent_id_returns_error_status(self, courier_client):
         response = courier_client.delete(999999999)
         assert response.status_code == STATUS_CODE_NOT_FOUND
+        assert "message" in response.json()
 
     @allure.title("Запрос удаления без id курьера возвращает ошибку")
     def test_delete_courier_without_id_returns_error_status(self, courier_client):
         response = courier_client.delete("")
         assert response.status_code == STATUS_CODE_NOT_FOUND
+        assert "message" in response.json()

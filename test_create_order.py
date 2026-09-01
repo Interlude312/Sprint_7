@@ -23,6 +23,7 @@ class TestCreateOrder:
     def test_create_order_with_color_returns_created_status(self, order_factory, color):
         response = order_factory(color)
         assert response.status_code == STATUS_CODE_CREATED
+        assert "track" in response.json()
 
     @pytest.mark.parametrize(
         "color",
